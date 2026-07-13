@@ -1,5 +1,7 @@
-import { getTransport, MAIL_TO, MAIL_FROM, esc, headerSafe, emailLayout, infoTable, messageBlock, noteBox } from '../../lib/mailer.js';
+import { getTransport, MAIL_TO, MAIL_FROM, esc, headerSafe, emailLayout, infoTable, messageBlock, noteBox, sendConfirmation } from '../../lib/mailer.js';
 import { checkRateLimit, clientIp } from '../../lib/ratelimit.js';
+
+const langFromReferer = (request) => (/\/en(\/|$|\?)/.test(request.headers.get('referer') || '') ? 'en' : 'fr');
 
 export const prerender = false;
 
@@ -31,6 +33,19 @@ export async function POST({ request, clientAddress }) {
         subject: '📰 Nouvelle inscription newsletter — ZIFFA',
         html: `<p style="font-family:sans-serif">Nouvel abonné à la newsletter :</p><p style="font-family:sans-serif;font-size:16px"><b>${esc(email)}</b></p>`,
       });
+      const nlLang = langFromReferer(request);
+      const nlEn = nlLang === 'en';
+      try {
+        await sendConfirmation(transport, {
+          to: email, lang: nlLang,
+          subject: nlEn ? 'You are subscribed to the ZIFFA newsletter' : 'Inscription à la newsletter ZIFFA confirmée',
+          badge: nlEn ? 'Subscription confirmed' : 'Inscription confirmée',
+          title: nlEn ? 'Thank you!' : 'Merci !',
+          intro: nlEn
+            ? 'You are now subscribed to the ZIFFA newsletter. You will receive our news about the festival.'
+            : 'Vous êtes bien inscrit·e à la newsletter du ZIFFA. Vous recevrez nos actualités sur le festival.',
+        });
+      } catch (e) { console.error('[newsletter] confirmation non envoyée :', e.message); }
       return json({ ok: true });
     }
 
@@ -61,6 +76,22 @@ export async function POST({ request, clientAddress }) {
       subject: headerSafe(`✉️ Contact — ${f('subject') || 'Message'} (${name})`),
       html,
     });
+
+    // Accusé de réception à l'expéditeur (best-effort).
+    const lang = langFromReferer(request);
+    const en = lang === 'en';
+    try {
+      await sendConfirmation(transport, {
+        to: email, lang,
+        subject: en ? 'Received — your message to ZIFFA' : 'Bien reçu — votre message au ZIFFA',
+        badge: en ? 'Message received' : 'Message bien reçu',
+        title: en ? `Thank you, ${name}!` : `Merci, ${name} !`,
+        intro: en
+          ? 'We have received your message and will get back to you as soon as possible.'
+          : 'Nous avons bien reçu votre message et vous répondrons dès que possible.',
+        rows: f('subject') ? [[en ? 'Subject' : 'Sujet', f('subject')]] : [],
+      });
+    } catch (e) { console.error('[contact] confirmation non envoyée :', e.message); }
 
     return json({ ok: true });
   } catch (err) {

@@ -98,3 +98,41 @@ export function noteBox(text, kind = 'reply') {
     : 'background:#EAF3DE;color:#1A4527;';
   return `<div style="margin-top:18px;padding:12px 14px;border-radius:8px;font-size:13px;${style}">${esc(text)}</div>`;
 }
+
+/** Paragraphe simple pour le corps d'un email. */
+export function paragraph(text) {
+  return `<p style="font-size:14px;color:#1e293b;line-height:1.65;margin:0 0 6px;">${esc(text)}</p>`;
+}
+
+/**
+ * Envoie une confirmation de marque au déposant (accusé de réception).
+ * Best-effort : à appeler dans un try/catch — un échec ne doit pas faire
+ * échouer la soumission (le festival a déjà reçu la demande).
+ * @param {object} transport  transport nodemailer
+ * @param {object} o
+ * @param {string} o.to        email du déposant
+ * @param {string} [o.lang]    'fr' | 'en'
+ * @param {string} o.subject   objet
+ * @param {string} o.badge     badge (ex. « Inscription bien reçue »)
+ * @param {string} o.title     titre (ex. « Merci, … ! »)
+ * @param {string} o.intro     paragraphe d'intro
+ * @param {Array<[string,string]>} [o.rows]  récapitulatif label/valeur
+ */
+export async function sendConfirmation(transport, { to, lang = 'fr', subject, badge, title, intro, rows = [] }) {
+  const en = lang === 'en';
+  const outro = en
+    ? 'This is an automatic acknowledgement. For any question, simply reply to this email.'
+    : 'Ceci est un accusé de réception automatique. Pour toute question, répondez simplement à cet email.';
+  const html = emailLayout({
+    barColor: '#E8B547', pillBg: '#EAF3DE', pillText: '#1A4527',
+    badge, title, subtitle: '', preheader: String(intro).slice(0, 90),
+    content: paragraph(intro) + (rows.length ? infoTable(rows) : '') + noteBox(outro),
+  });
+  await transport.sendMail({
+    from: MAIL_FROM,
+    to,
+    replyTo: MAIL_TO, // une réponse du déposant arrive au festival
+    subject: headerSafe(subject),
+    html,
+  });
+}

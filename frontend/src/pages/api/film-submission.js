@@ -1,5 +1,8 @@
-import { getTransport, MAIL_TO, MAIL_FROM, esc, headerSafe, emailLayout, infoTable, messageBlock, noteBox } from '../../lib/mailer.js';
+import { getTransport, MAIL_TO, MAIL_FROM, esc, headerSafe, emailLayout, infoTable, messageBlock, noteBox, sendConfirmation } from '../../lib/mailer.js';
 import { checkRateLimit, clientIp } from '../../lib/ratelimit.js';
+
+// Langue de la page qui a soumis (pour la confirmation), via le Referer.
+const langFromReferer = (request) => (/\/en(\/|$|\?)/.test(request.headers.get('referer') || '') ? 'en' : 'fr');
 
 export const prerender = false;
 
@@ -97,6 +100,25 @@ export async function POST({ request, clientAddress }) {
       html,
       attachments: mailAttachments,
     });
+
+    // Accusé de réception au déposant (best-effort : ne bloque pas la réponse).
+    const lang = langFromReferer(request);
+    const en = lang === 'en';
+    try {
+      await sendConfirmation(transport, {
+        to: f('email'), lang,
+        subject: en ? `Received — your film "${f('filmTitle')}" · ZIFFA` : `Bien reçu — inscription de « ${f('filmTitle')} » · ZIFFA`,
+        badge: en ? 'Submission received' : 'Inscription bien reçue',
+        title: en ? `Thank you, ${f('director')}!` : `Merci, ${f('director')} !`,
+        intro: en
+          ? 'We have received your film submission to ZIFFA. Our team will review it and get back to you.'
+          : "Nous avons bien reçu l'inscription de votre film au ZIFFA. Notre équipe l'examinera et reviendra vers vous.",
+        rows: [
+          [en ? 'Film' : 'Titre du film', f('filmTitle')],
+          [en ? 'Director' : 'Réalisateur', f('director')],
+        ],
+      });
+    } catch (e) { console.error('[film-submission] confirmation non envoyée :', e.message); }
 
     return json({ ok: true });
   } catch (err) {

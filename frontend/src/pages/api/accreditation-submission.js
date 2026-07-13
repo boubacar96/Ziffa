@@ -1,5 +1,7 @@
-import { getTransport, MAIL_TO, MAIL_FROM, headerSafe } from '../../lib/mailer.js';
+import { getTransport, MAIL_TO, MAIL_FROM, headerSafe, sendConfirmation } from '../../lib/mailer.js';
 import { checkRateLimit, clientIp } from '../../lib/ratelimit.js';
+
+const langFromReferer = (request) => (/\/en(\/|$|\?)/.test(request.headers.get('referer') || '') ? 'en' : 'fr');
 
 export const prerender = false;
 
@@ -161,6 +163,25 @@ export async function POST({ request, clientAddress }) {
       html,
       attachments: mailAttachments,
     });
+
+    // Accusé de réception au demandeur (best-effort).
+    const applicantEmail = f(branch.emailField);
+    if (applicantEmail) {
+      const lang = langFromReferer(request);
+      const en = lang === 'en';
+      try {
+        await sendConfirmation(transport, {
+          to: applicantEmail, lang,
+          subject: en ? 'Received — your ZIFFA accreditation request' : "Bien reçu — votre demande d'accréditation ZIFFA",
+          badge: en ? 'Request received' : 'Demande bien reçue',
+          title: en ? 'Thank you!' : 'Merci !',
+          intro: en
+            ? 'We have received your accreditation request for ZIFFA. Our team will review it and get back to you.'
+            : "Nous avons bien reçu votre demande d'accréditation au ZIFFA. Notre équipe l'examinera et reviendra vers vous.",
+          rows: [[en ? 'Category' : 'Catégorie', branch.label]],
+        });
+      } catch (e) { console.error('[accreditation] confirmation non envoyée :', e.message); }
+    }
 
     return json({ ok: true });
   } catch (err) {

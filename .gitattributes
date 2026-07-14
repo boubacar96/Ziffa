@@ -1,0 +1,2 @@
+# Les scripts shell tournent sur le VPS Linux : jamais de CRLF, meme checkout depuis Windows.
+*.sh text eol=lf

@@ -2,6 +2,21 @@
 .env
 *.env.local
 
+# Documents clients, devis, factures, notes de travail.
+# Leur place est dans Ziffa-Documentation/ (hors repo, jamais sur GitHub).
+# Ceinture et bretelles : si un devis retombe à la racine par glisser-déposer,
+# un `git add -A` distrait ne le publiera pas pour autant.
+# Motifs ancrés à la racine (le « / » initial) : n'affecte pas frontend/public/.
+/*.pdf
+/*.docx
+/*.doc
+/*.xlsx
+/*.txt
+/*.zip
+
+# Captures d'écran et dossiers de travail temporaires
+_ms*/
+
 # Dépendances
 node_modules/
 **/node_modules/

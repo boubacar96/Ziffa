@@ -3417,21 +3417,18 @@
   .has-poster .section-title { margin: 12px 0 32px; }
   .has-poster .countdown { justify-content: flex-start; }
 
-  .edition-poster-split {
-    max-width: 1100px; margin: 0 auto;
-    display: grid; grid-template-columns: minmax(240px, 400px) 1fr; gap: 64px; align-items: center;
-  }
-  .edition-poster-text .lead { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: clamp(20px, 2vw, 26px); color: var(--green-deep); margin: 0 0 12px; }
-  .edition-poster-actions { margin-top: 24px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  /* Page Édition : section « rendez-vous » (date rédigée + compte à rebours) */
+  .edition-countdown .section-title { margin-bottom: 14px; }
+  .edition-countdown-when { font-family: 'Baloo 2', sans-serif; font-weight: 500; font-size: clamp(20px, 2.1vw, 28px); color: var(--bg); margin: 0 0 36px; }
+  .edition-countdown-actions { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .has-poster .edition-countdown-actions { justify-content: flex-start; }
 
   @media (max-width: 900px) {
     .countdown-section.has-poster { text-align: center; }
     .has-poster .countdown-inner { grid-template-columns: 1fr; gap: 44px; }
     .has-poster .edition-poster { width: min(300px, 80%); margin: 0 auto; }
     .has-poster .section-title { margin: 12px auto 32px; }
-    .edition-poster-split { grid-template-columns: 1fr; gap: 40px; text-align: center; }
-    .edition-poster-split .edition-poster { width: min(320px, 85%); margin: 0 auto; }
-    .edition-poster-text .eyebrow, .edition-poster-actions { justify-content: center; }
+    .has-poster .edition-countdown-actions { justify-content: center; }
   }
 
   /* ----- À l'affiche (cartes films) ----- */

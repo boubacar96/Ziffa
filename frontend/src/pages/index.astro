@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../lib/strapi.js';
 import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../lib/dates.js';
 import { editionPoster } from '../lib/poster.js';
+import Countdown from '../components/Countdown.astro';
 
 // ===========================================================================
 // Données dynamiques (Strapi) AVEC REPLI sur du contenu de démo.
@@ -138,12 +139,7 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
       <div class="countdown-body">
         <div class="eyebrow"><span class="arrow">→</span> 2ᵉ édition · 17–21 novembre 2027 · Ziguinchor</div>
         <h2 class="section-title">Rendez-vous en <span class="yellow">2027</span>.</h2>
-        <div class="countdown" id="countdown" data-target={festivalTarget}>
-          <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">jours</span></div>
-          <div class="cd-box"><span class="cd-num" data-cd="h">—</span><span class="cd-label">heures</span></div>
-          <div class="cd-box"><span class="cd-num" data-cd="m">—</span><span class="cd-label">minutes</span></div>
-          <div class="cd-box"><span class="cd-num" data-cd="s">—</span><span class="cd-label">secondes</span></div>
-        </div>
+        <Countdown target={festivalTarget} lang="fr" />
       </div>
     </div>
   </section>
@@ -265,21 +261,6 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
 </Base>
 
 <script>
-  // Compte à rebours vers la prochaine édition
-  const cd = document.getElementById('countdown');
-  if (cd) {
-    const target = new Date(cd.dataset.target).getTime();
-    const set = (k, v) => { const el = cd.querySelector('[data-cd="' + k + '"]'); if (el) el.textContent = String(v).padStart(2, '0'); };
-    const tick = () => {
-      const diff = target - Date.now();
-      if (isNaN(target) || diff <= 0) { set('d', 0); set('h', 0); set('m', 0); set('s', 0); return; }
-      const s = Math.floor(diff / 1000);
-      set('d', Math.floor(s / 86400)); set('h', Math.floor((s % 86400) / 3600));
-      set('m', Math.floor((s % 3600) / 60)); set('s', s % 60);
-    };
-    tick(); setInterval(tick, 1000);
-  }
-
   // Newsletter (accueil) → même backend que la page Contact
   const nlForm = document.getElementById('nl-form');
   if (nlForm) {

@@ -1,0 +1,32 @@
+---
+// Compte à rebours (jours / heures / minutes / secondes), partagé par l'accueil
+// et la page Édition. `target` : date ISO avec fuseau, ex. « 2027-11-17T19:00:00Z ».
+interface Props { target: string; lang?: 'fr' | 'en' }
+const { target, lang = 'fr' } = Astro.props;
+const labels = lang === 'en' ? ['days', 'hours', 'minutes', 'seconds'] : ['jours', 'heures', 'minutes', 'secondes'];
+const keys = ['d', 'h', 'm', 's'];
+---
+<div class="countdown" data-countdown data-target={target}>
+  {keys.map((k, i) => (
+    <div class="cd-box"><span class="cd-num" data-cd={k}>—</span><span class="cd-label">{labels[i]}</span></div>
+  ))}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((cd) => {
+    const target = new Date(cd.dataset.target || '').getTime();
+    const set = (k: string, v: number) => {
+      const el = cd.querySelector(`[data-cd="${k}"]`);
+      if (el) el.textContent = String(v).padStart(2, '0');
+    };
+    const tick = () => {
+      const diff = target - Date.now();
+      if (Number.isNaN(target) || diff <= 0) { set('d', 0); set('h', 0); set('m', 0); set('s', 0); return; }
+      const s = Math.floor(diff / 1000);
+      set('d', Math.floor(s / 86400)); set('h', Math.floor((s % 86400) / 3600));
+      set('m', Math.floor((s % 3600) / 60)); set('s', s % 60);
+    };
+    tick();
+    setInterval(tick, 1000);
+  });
+</script>

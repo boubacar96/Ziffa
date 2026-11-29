@@ -22,6 +22,18 @@ export function formatDateRange(start, end, lang = 'fr') {
   return `${a.day}–${b.day} ${a.month} ${a.year}`;
 }
 
+// Forme rédigée : « du 17 au 21 novembre 2027 », « du 28 novembre au 2 décembre 2027 »,
+// « from 17 to 21 November 2027 », « le 17 novembre 2027 »…
+export function formatDateRangeLong(start, end, lang = 'fr') {
+  const a = start && parts(start, lang);
+  if (!a) return '';
+  const b = end && end !== start ? parts(end, lang) : null;
+  const en = lang === 'en';
+  if (!b) return en ? `on ${a.day} ${a.month} ${a.year}` : `le ${a.day} ${a.month} ${a.year}`;
+  const from = a.year !== b.year ? `${a.day} ${a.month} ${a.year}` : a.monthIdx !== b.monthIdx ? `${a.day} ${a.month}` : `${a.day}`;
+  return en ? `from ${from} to ${b.day} ${b.month} ${b.year}` : `du ${from} au ${b.day} ${b.month} ${b.year}`;
+}
+
 // « 2ᵉ édition » / « 1ʳᵉ édition » ; « 2nd edition » / « 1st edition ».
 export function editionOrdinal(n, lang = 'fr') {
   const num = Number(n);

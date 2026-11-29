@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb, previewMode } from '../../lib/strapi.js';
 import FilmWall from '../../components/FilmWall.astro';
 import { editionPoster } from '../../lib/poster.js';
-import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../../lib/dates.js';
+import Countdown from '../../components/Countdown.astro';
+import { formatDateRangeLong, editionOrdinal, isUpcomingOrOngoing } from '../../lib/dates.js';
 
 const { year } = Astro.params;
 const preview = previewMode(Astro.url);
@@ -13,10 +14,11 @@ const edRes = await fetchAPI('editions', { 'filters[year][$eq]': year, populate:
 const ed = (edRes.data || [])[0] || null;
 if (!ed) { Astro.response.status = 404; }
 
-// Affiche officielle (Strapi, sinon fichier du site pour 2027).
+// Section « rendez-vous » (édition à venir) : date + compte à rebours, et l'affiche si Strapi en a une.
 const poster = ed ? editionPoster(ed, year) : null;
 const posterOrdinal = ed ? editionOrdinal(ed.number, 'fr') : '';
-const posterDates = ed?.dateStart ? formatDateRange(ed.dateStart, ed.dateEnd, 'fr') : '';
+const whenRaw = ed?.dateStart ? formatDateRangeLong(ed.dateStart, ed.dateEnd, 'fr') : '';
+const posterWhen = whenRaw ? whenRaw[0].toUpperCase() + whenRaw.slice(1) : '';
 const posterUpcoming = ed ? isUpcomingOrOngoing(ed.dateStart, ed.dateEnd) : false;
 const posterCaption = `Affiche officielle${poster?.credit ? ` — Crédit photo : ${poster.credit}` : ''}`;
 
@@ -55,8 +57,8 @@ if (ed) {
   masterclasses = (mcRes.data || []).map((m) => ({ slug: m.slug, title: m.title, excerpt: m.excerpt || '', cover: m.cover?.url ? mediaUrl(m.cover.url) : null })).filter((m) => m.slug);
 }
 // Avant le festival, tant que le programme n'est pas publié, la page ne montre
-// que l'en-tête et l'affiche (puis le footer). Le reste revient dès que le programme est saisi.
-const posterOnly = !!poster && posterUpcoming && days.length === 0;
+// que l'en-tête et le rendez-vous (puis le footer). Le reste revient dès que le programme est saisi.
+const teaserOnly = posterUpcoming && days.length === 0;
 const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
 ---
 <Base title={ed ? `${title} | ZIFFA` : 'Édition introuvable | ZIFFA'} description={ed?.tagline || ''}>
@@ -71,25 +73,25 @@ const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
         </div>
       </header>
 
-      {poster && (
-        <section class="section edition-poster-section">
-          <div class="edition-poster-split">
-            <button type="button" class="edition-poster" data-zoom={poster.url} data-caption={posterCaption} aria-label="Agrandir l'affiche officielle">
-              <img src={poster.url} width={poster.width} height={poster.height} alt={`Affiche officielle du ZIFFA ${year}`} />
-            </button>
-            <div class="edition-poster-text">
-              <div class="eyebrow"><span class="arrow">→</span> L'affiche officielle</div>
-              <h2 class="section-title">{posterOrdinal ? <>L'affiche de la <span class="red">{posterOrdinal}</span>.</> : <>L'affiche <span class="red">{year}</span>.</>}</h2>
-              {posterDates && <p class="lead">{posterDates}{ed.location ? ` · ${ed.location}` : ''}</p>}
-              <div class="edition-poster-actions">
-                {posterUpcoming && <a href="/participer#inscription" class="btn-primary">▶ Inscrire un film</a>}
-              </div>
+      {posterUpcoming && ed.dateStart && (
+        <section class={`countdown-section edition-countdown${poster ? ' has-poster' : ''}`}>
+          <div class="countdown-inner">
+            {poster && (
+              <button type="button" class="edition-poster" data-zoom={poster.url} data-caption={posterCaption} aria-label="Agrandir l'affiche officielle">
+                <img src={poster.url} width={poster.width} height={poster.height} alt={`Affiche officielle du ZIFFA ${year}`} />
+              </button>
+            )}
+            <div class="countdown-body">
+              <h2 class="section-title">{posterOrdinal ? <>Rendez-vous pour la <span class="yellow">{posterOrdinal}</span>.</> : <>Rendez-vous en <span class="yellow">{year}</span>.</>}</h2>
+              {posterWhen && <p class="edition-countdown-when">{posterWhen}{ed.location ? `, à ${ed.location}` : ''}.</p>}
+              <Countdown target={`${ed.dateStart}T19:00:00Z`} lang="fr" />
+              <div class="edition-countdown-actions"><a href="/participer#inscription" class="btn-primary">▶ Inscrire un film</a></div>
             </div>
           </div>
         </section>
       )}
 
-      {!posterOnly && (<>
+      {!teaserOnly && (<>
 
       {teaser && (
         <section class="teaser-section" id="images">

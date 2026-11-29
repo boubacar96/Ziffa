@@ -55,15 +55,13 @@ if (ed) {
   masterclasses = (mcRes.data || []).map((m) => ({ slug: m.slug, title: m.title, excerpt: m.excerpt || '', cover: m.cover?.url ? mediaUrl(m.cover.url) : null })).filter((m) => m.slug);
 }
 // Avant le festival, tant que le programme n'est pas publié, la page ne montre
-// que l'affiche (puis le footer). Le reste revient dès que le programme est saisi.
+// que l'en-tête et l'affiche (puis le footer). Le reste revient dès que le programme est saisi.
 const posterOnly = !!poster && posterUpcoming && days.length === 0;
-const PosterHeading = posterOnly ? 'h1' : 'h2';
 const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
 ---
 <Base title={ed ? `${title} | ZIFFA` : 'Édition introuvable | ZIFFA'} description={ed?.tagline || ''}>
   {ed ? (
     <>
-      {!posterOnly && (
       <header class="page-hero">
         <div class="page-hero-inner">
           <div class="breadcrumb"><a href="/">Accueil</a> &nbsp;/&nbsp; Édition {year}</div>
@@ -72,7 +70,6 @@ const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
           {ed.tagline && <p>{ed.tagline}</p>}
         </div>
       </header>
-      )}
 
       {poster && (
         <section class="section edition-poster-section">
@@ -82,7 +79,7 @@ const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
             </button>
             <div class="edition-poster-text">
               <div class="eyebrow"><span class="arrow">→</span> L'affiche officielle</div>
-              <PosterHeading class="section-title">{posterOrdinal ? <>L'affiche de la <span class="red">{posterOrdinal}</span>.</> : <>L'affiche <span class="red">{year}</span>.</>}</PosterHeading>
+              <h2 class="section-title">{posterOrdinal ? <>L'affiche de la <span class="red">{posterOrdinal}</span>.</> : <>L'affiche <span class="red">{year}</span>.</>}</h2>
               {posterDates && <p class="lead">{posterDates}{ed.location ? ` · ${ed.location}` : ''}</p>}
               <p>Partagez-la autour de vous : elle se télécharge en un clic.</p>
               <div class="edition-poster-actions">

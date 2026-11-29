@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../../lib/strapi.js';
 import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../../lib/dates.js';
+import { editionPoster } from '../../lib/poster.js';
 
 const edRes = await fetchAPI('editions', { 'filters[isCurrent][$eq]': 'true', populate: 'poster', 'pagination[limit]': '1' });
 const edition = (edRes.data || [])[0] || null;
@@ -19,6 +20,11 @@ const heroEd = edition?.dateStart
   : { start: '2027-11-17', end: '2027-11-21', number: 2 };
 const heroDates = isUpcomingOrOngoing(heroEd.start, heroEd.end) ? formatDateRange(heroEd.start, heroEd.end, 'en') : '';
 const heroOrdinal = editionOrdinal(heroEd.number, 'en');
+// Affiche officielle de l'édition (Strapi, sinon fichier du site) : section compte à rebours.
+const edYear = edition?.year ?? 2027;
+const poster = editionPoster(edition, edYear);
+const posterAlt = `Official ZIFFA poster ${edYear}${heroOrdinal ? ` — ${heroOrdinal}` : ''}${heroDates ? `, ${heroDates}` : ''}, Ziguinchor`;
+const posterCaption = `Official poster${poster?.credit ? ` — Photo credit : ${poster.credit}` : ''}`;
 
 function toEmbed(url) {
   if (!url) return null;
@@ -92,15 +98,23 @@ const heroCols = Array.from({ length: 6 }, (_, c) => Array.from({ length: 10 }, 
     </div>
   </section>
 
-  <section class="countdown-section">
+  <section class={`countdown-section${poster ? ' has-poster' : ''}`}>
     <div class="countdown-inner">
-      <div class="eyebrow"><span class="arrow">→</span> 2nd edition · 17–21 November 2027 · Ziguinchor</div>
-      <h2 class="section-title">See you in <span class="yellow">2027</span>.</h2>
-      <div class="countdown" id="countdown" data-target={festivalTarget}>
-        <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">days</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="h">—</span><span class="cd-label">hours</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="m">—</span><span class="cd-label">minutes</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="s">—</span><span class="cd-label">seconds</span></div>
+      {poster && (
+        <button type="button" class="edition-poster" data-zoom={poster.url} data-caption={posterCaption} aria-label="Enlarge the official poster">
+          <img src={poster.url} width={poster.width} height={poster.height} loading="lazy" alt={posterAlt} />
+        </button>
+      )}
+      <div class="countdown-body">
+        <div class="eyebrow"><span class="arrow">→</span> 2nd edition · 17–21 November 2027 · Ziguinchor</div>
+        <h2 class="section-title">See you in <span class="yellow">2027</span>.</h2>
+        <div class="countdown" id="countdown" data-target={festivalTarget}>
+          <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">days</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="h">—</span><span class="cd-label">hours</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="m">—</span><span class="cd-label">minutes</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="s">—</span><span class="cd-label">seconds</span></div>
+        </div>
+        {poster && <div class="countdown-actions"><a href={poster.url} download class="btn-ghost">Download the poster ↓</a></div>}
       </div>
     </div>
   </section>

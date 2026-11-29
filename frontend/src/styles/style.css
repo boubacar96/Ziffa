@@ -3393,6 +3393,49 @@
     color: rgba(245,240,228,0.6);
   }
 
+  /* ----- Affiche officielle (accueil : à côté du compte à rebours ; page édition) ----- */
+  .edition-poster {
+    display: block; padding: 0; border: 0; background: none; cursor: zoom-in;
+    border-radius: 18px; overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    transform: rotate(-2deg);
+    transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+  }
+  .edition-poster:hover { transform: rotate(0) scale(1.02); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45); }
+  /* Accueil : affiche bien droite */
+  .has-poster .edition-poster { transform: none; }
+  .has-poster .edition-poster:hover { transform: scale(1.02); }
+  .edition-poster:focus-visible { outline: 3px solid var(--yellow); outline-offset: 6px; }
+  .edition-poster img { display: block; width: 100%; height: auto; }
+
+  .countdown-section.has-poster { text-align: left; }
+  .has-poster .countdown-inner {
+    max-width: 1100px;
+    display: grid; grid-template-columns: minmax(240px, 380px) 1fr; gap: 64px; align-items: center;
+  }
+  .has-poster .eyebrow { justify-content: flex-start; }
+  .has-poster .section-title { margin: 12px 0 32px; }
+  .has-poster .countdown { justify-content: flex-start; }
+  .countdown-actions { margin-top: 28px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .edition-poster-split {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: minmax(240px, 400px) 1fr; gap: 64px; align-items: center;
+  }
+  .edition-poster-text .lead { font-family: 'Baloo 2', sans-serif; font-weight: 600; font-size: clamp(20px, 2vw, 26px); color: var(--green-deep); margin: 0 0 12px; }
+  .edition-poster-actions { margin-top: 24px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+  @media (max-width: 900px) {
+    .countdown-section.has-poster { text-align: center; }
+    .has-poster .countdown-inner { grid-template-columns: 1fr; gap: 44px; }
+    .has-poster .edition-poster { width: min(300px, 80%); margin: 0 auto; }
+    .has-poster .eyebrow, .has-poster .countdown, .countdown-actions { justify-content: center; }
+    .has-poster .section-title { margin: 12px auto 32px; }
+    .edition-poster-split { grid-template-columns: 1fr; gap: 40px; text-align: center; }
+    .edition-poster-split .edition-poster { width: min(320px, 85%); margin: 0 auto; }
+    .edition-poster-text .eyebrow, .edition-poster-actions { justify-content: center; }
+  }
+
   /* ----- À l'affiche (cartes films) ----- */
   .film-grid {
     display: grid;

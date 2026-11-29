@@ -2,6 +2,8 @@
 import Base from '../../../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb, previewMode } from '../../../lib/strapi.js';
 import FilmWall from '../../../components/FilmWall.astro';
+import { editionPoster } from '../../../lib/poster.js';
+import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../../../lib/dates.js';
 
 const { year } = Astro.params;
 const preview = previewMode(Astro.url);
@@ -9,6 +11,13 @@ const preview = previewMode(Astro.url);
 const edRes = await fetchAPI('editions', { 'filters[year][$eq]': year, populate: 'poster', 'pagination[limit]': '1' }, { preview });
 const ed = (edRes.data || [])[0] || null;
 if (!ed) { Astro.response.status = 404; }
+
+// Affiche officielle (Strapi, sinon fichier du site pour 2027).
+const poster = ed ? editionPoster(ed, year) : null;
+const posterOrdinal = ed ? editionOrdinal(ed.number, 'en') : '';
+const posterDates = ed?.dateStart ? formatDateRange(ed.dateStart, ed.dateEnd, 'en') : '';
+const posterUpcoming = ed ? isUpcomingOrOngoing(ed.dateStart, ed.dateEnd) : false;
+const posterCaption = `Official poster${poster?.credit ? ` — Photo credit : ${poster.credit}` : ''}`;
 
 const fmtDate = (d) => {
   if (!d) return '';
@@ -48,6 +57,26 @@ const title = ed ? (ed.title || `${year} edition`) : 'Edition not found';
           {ed.tagline && <p>{ed.tagline}</p>}
         </div>
       </header>
+
+      {poster && (
+        <section class="section edition-poster-section">
+          <div class="edition-poster-split">
+            <button type="button" class="edition-poster" data-zoom={poster.url} data-caption={posterCaption} aria-label="Enlarge the official poster">
+              <img src={poster.url} width={poster.width} height={poster.height} alt={`Official ZIFFA poster ${year}`} />
+            </button>
+            <div class="edition-poster-text">
+              <div class="eyebrow"><span class="arrow">→</span> The official poster</div>
+              <h2 class="section-title">{posterOrdinal ? <>The poster for the <span class="red">{posterOrdinal}</span>.</> : <>The <span class="red">{year}</span> poster.</>}</h2>
+              {posterDates && <p class="lead">{posterDates}{ed.location ? ` · ${ed.location}` : ''}</p>}
+              <p>Share it around you: it downloads in one click.</p>
+              <div class="edition-poster-actions">
+                <a href={poster.url} download class="nav-cta">Download the poster ↓</a>
+                {posterUpcoming && <a href="/en/participer#inscription" class="btn-primary">▶ Submit a film</a>}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {teaser && (
         <section class="teaser-section" id="images">
@@ -105,11 +134,12 @@ const title = ed ? (ed.title || `${year} edition`) : 'Edition not found';
         </section>
       )}
 
+      {/* Section affichée seulement quand le programme est saisi dans Strapi. */}
+      {days.length > 0 && (
       <section class="programme-section" id="programme">
         <div class="programme-inner">
           <div style="text-align:center;margin-bottom:10px;"><div class="eyebrow" style="justify-content:center;"><span class="arrow">→</span> The programme</div><h2 class="section-title" style="margin:12px auto;text-align:center;">The {year} <span class="italic">programme</span>.</h2></div>
-          {days.length > 0 ? (
-            <>
+          <>
               <div class="prog-days-grid">
                 {days.map((d, i) => (
                   <a class="prog-day-card" href={`/en/programme/${d.slug}`}>
@@ -122,12 +152,10 @@ const title = ed ? (ed.title || `${year} edition`) : 'Edition not found';
                 ))}
               </div>
               <div class="prog-complete-btn"><a href={`/en/programme-complet/${year}`} class="nav-cta">View the full programme ↗</a></div>
-            </>
-          ) : (
-            <p class="prog-pdf-empty" style="max-width:520px;margin:0 auto;">The {year} programme will be available soon.</p>
-          )}
+          </>
         </div>
       </section>
+      )}
 
       {jury.length > 0 && (
         <section class="section" id="jury">

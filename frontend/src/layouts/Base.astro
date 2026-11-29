@@ -245,7 +245,7 @@ const enUrl = new URL(altPath(Astro.url, 'en'), Astro.url).href;
         idx = 0; render(); lb.classList.add('open'); document.body.style.overflow = 'hidden';
         lbLastFocus = document.activeElement; closeBtn.focus();
       };
-      document.querySelectorAll('.prize-photo[data-zoom]').forEach((el) => {
+      document.querySelectorAll('.prize-photo[data-zoom], .edition-poster[data-zoom]').forEach((el) => {
         el.style.cursor = 'zoom-in';
         el.setAttribute('role', 'button');
         el.setAttribute('tabindex', '0');

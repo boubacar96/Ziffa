@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../lib/strapi.js';
 import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../lib/dates.js';
+import { editionPoster } from '../lib/poster.js';
 
 // ===========================================================================
 // Données dynamiques (Strapi) AVEC REPLI sur du contenu de démo.
@@ -10,7 +11,7 @@ import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../lib/dat
 // le back-office (+ permissions Public), il remplace automatiquement le repli.
 // ===========================================================================
 // --- Édition courante (pour le compte à rebours) ---
-const edRes = await fetchAPI('editions', { 'filters[isCurrent][$eq]': 'true', 'pagination[limit]': '1' });
+const edRes = await fetchAPI('editions', { 'filters[isCurrent][$eq]': 'true', populate: 'poster', 'pagination[limit]': '1' });
 const edition = (edRes.data || [])[0] || null;
 // On utilise la date de l'édition seulement si elle est dans le futur (sinon repli).
 // Ouverture à 19 h heure de Ziguinchor (UTC+0 toute l'année) : le « Z » fixe le fuseau,
@@ -28,6 +29,11 @@ const heroEd = edition?.dateStart
   : { start: '2027-11-17', end: '2027-11-21', number: 2 };
 const heroDates = isUpcomingOrOngoing(heroEd.start, heroEd.end) ? formatDateRange(heroEd.start, heroEd.end, 'fr') : '';
 const heroOrdinal = editionOrdinal(heroEd.number, 'fr');
+// Affiche officielle de l'édition (Strapi, sinon fichier du site) : section compte à rebours.
+const edYear = edition?.year ?? 2027;
+const poster = editionPoster(edition, edYear);
+const posterAlt = `Affiche officielle du ZIFFA ${edYear}${heroOrdinal ? ` — ${heroOrdinal}` : ''}${heroDates ? `, ${heroDates}` : ''}, Ziguinchor`;
+const posterCaption = `Affiche officielle${poster?.credit ? ` — Crédit photo : ${poster.credit}` : ''}`;
 
 // Vidéo (Vimeo) — depuis l'Édition (champ videoUrl) ou repli sur la vidéo 2025 fournie.
 function toEmbed(url) {
@@ -122,15 +128,23 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
   </section>
 
   <!-- ===== 2. PROCHAINE ÉDITION ===== -->
-  <section class="countdown-section">
+  <section class={`countdown-section${poster ? ' has-poster' : ''}`}>
     <div class="countdown-inner">
-      <div class="eyebrow"><span class="arrow">→</span> 2ᵉ édition · 17–21 novembre 2027 · Ziguinchor</div>
-      <h2 class="section-title">Rendez-vous en <span class="yellow">2027</span>.</h2>
-      <div class="countdown" id="countdown" data-target={festivalTarget}>
-        <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">jours</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="h">—</span><span class="cd-label">heures</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="m">—</span><span class="cd-label">minutes</span></div>
-        <div class="cd-box"><span class="cd-num" data-cd="s">—</span><span class="cd-label">secondes</span></div>
+      {poster && (
+        <button type="button" class="edition-poster" data-zoom={poster.url} data-caption={posterCaption} aria-label="Agrandir l'affiche officielle">
+          <img src={poster.url} width={poster.width} height={poster.height} loading="lazy" alt={posterAlt} />
+        </button>
+      )}
+      <div class="countdown-body">
+        <div class="eyebrow"><span class="arrow">→</span> 2ᵉ édition · 17–21 novembre 2027 · Ziguinchor</div>
+        <h2 class="section-title">Rendez-vous en <span class="yellow">2027</span>.</h2>
+        <div class="countdown" id="countdown" data-target={festivalTarget}>
+          <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">jours</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="h">—</span><span class="cd-label">heures</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="m">—</span><span class="cd-label">minutes</span></div>
+          <div class="cd-box"><span class="cd-num" data-cd="s">—</span><span class="cd-label">secondes</span></div>
+        </div>
+        {poster && <div class="countdown-actions"><a href={poster.url} download class="btn-ghost">Télécharger l'affiche ↓</a></div>}
       </div>
     </div>
   </section>

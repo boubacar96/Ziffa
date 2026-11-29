@@ -81,9 +81,7 @@ const title = ed ? (ed.title || `Édition ${year}`) : 'Édition introuvable';
               <div class="eyebrow"><span class="arrow">→</span> L'affiche officielle</div>
               <h2 class="section-title">{posterOrdinal ? <>L'affiche de la <span class="red">{posterOrdinal}</span>.</> : <>L'affiche <span class="red">{year}</span>.</>}</h2>
               {posterDates && <p class="lead">{posterDates}{ed.location ? ` · ${ed.location}` : ''}</p>}
-              <p>Partagez-la autour de vous : elle se télécharge en un clic.</p>
               <div class="edition-poster-actions">
-                <a href={poster.url} download class="nav-cta">Télécharger l'affiche ↓</a>
                 {posterUpcoming && <a href="/participer#inscription" class="btn-primary">▶ Inscrire un film</a>}
               </div>
             </div>

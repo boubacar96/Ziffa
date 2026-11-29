@@ -71,9 +71,7 @@ const title = ed ? (ed.title || `${year} edition`) : 'Edition not found';
               <div class="eyebrow"><span class="arrow">→</span> The official poster</div>
               <h2 class="section-title">{posterOrdinal ? <>The poster for the <span class="red">{posterOrdinal}</span>.</> : <>The <span class="red">{year}</span> poster.</>}</h2>
               {posterDates && <p class="lead">{posterDates}{ed.location ? ` · ${ed.location}` : ''}</p>}
-              <p>Share it around you: it downloads in one click.</p>
               <div class="edition-poster-actions">
-                <a href={poster.url} download class="nav-cta">Download the poster ↓</a>
                 {posterUpcoming && <a href="/en/participer#inscription" class="btn-primary">▶ Submit a film</a>}
               </div>
             </div>

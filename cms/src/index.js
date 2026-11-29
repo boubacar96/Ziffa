@@ -44,9 +44,9 @@ async function seedDemo(strapi) {
 
   const ed = await strapi.documents('api::edition.edition').create({
     data: {
-      year: 2027, number: 3, title: 'ZIFFA 2027',
-      tagline: 'Quatre jours pour vibrer.',
-      dateStart: '2027-11-17', dateEnd: '2027-11-20',
+      year: 2027, number: 2, title: 'ZIFFA 2027',
+      tagline: 'Cinq jours pour vibrer.',
+      dateStart: '2027-11-17', dateEnd: '2027-11-21',
       location: 'Ziguinchor, Casamance', isCurrent: true,
       videoUrl: 'https://vimeo.com/1169196245/5c5f7be273',
     },
@@ -646,7 +646,7 @@ async function seedJury2025(strapi) {
 
 // Prochaine édition : 2027 (marquée « en cours » pour le compte à rebours de l'accueil).
 async function seedEdition2027(strapi) {
-  const data = { year: 2027, number: 2, title: 'ZIFFA 2027', tagline: '2ᵉ édition · Ziguinchor, Casamance', dateStart: '2027-11-17', dateEnd: '2027-11-20', submissionDeadline: '2027-09-15', location: 'Ziguinchor, Casamance', isCurrent: true };
+  const data = { year: 2027, number: 2, title: 'ZIFFA 2027', tagline: '2ᵉ édition · Ziguinchor, Casamance', dateStart: '2027-11-17', dateEnd: '2027-11-21', submissionDeadline: '2027-09-15', location: 'Ziguinchor, Casamance', isCurrent: true };
   const found = await strapi.documents('api::edition.edition').findMany({ filters: { year: 2027 }, pagination: { limit: 1 } });
   let doc;
   try {
@@ -673,7 +673,7 @@ async function seedGlobal(strapi) {
     facebook: 'https://www.facebook.com/fotticulturesenegal',
     instagram: 'https://www.instagram.com/ziffafestival',
     tiktok: 'https://www.tiktok.com/@ziffa.festival',
-    currentEditionLabel: '2ᵉ édition · 17–20 novembre 2027',
+    currentEditionLabel: '2ᵉ édition · 17–21 novembre 2027',
   };
   try {
     const arr = await strapi.documents('api::global.global').findMany({ pagination: { limit: 1 } });

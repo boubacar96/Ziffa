@@ -12,10 +12,12 @@ import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../lib/strapi.js';
 const edRes = await fetchAPI('editions', { 'filters[isCurrent][$eq]': 'true', 'pagination[limit]': '1' });
 const edition = (edRes.data || [])[0] || null;
 // On utilise la date de l'édition seulement si elle est dans le futur (sinon repli).
+// Ouverture à 19 h heure de Ziguinchor (UTC+0 toute l'année) : le « Z » fixe le fuseau,
+// sinon chaque navigateur lirait 19 h dans son propre fuseau horaire.
 const festivalTarget =
   edition?.dateStart && new Date(edition.dateStart) > new Date()
-    ? `${edition.dateStart}T19:00:00`
-    : '2027-11-17T19:00:00';
+    ? `${edition.dateStart}T19:00:00Z`
+    : '2027-11-17T19:00:00Z';
 
 // Vidéo (Vimeo) — depuis l'Édition (champ videoUrl) ou repli sur la vidéo 2025 fournie.
 function toEmbed(url) {
@@ -66,7 +68,7 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
 ---
 <Base
   title="ZIFFA 2027 — Ziguinchor International Film Festival & Animation"
-  description="Le rendez-vous du cinéma africain en Casamance — 17 au 20 novembre 2027."
+  description="Le rendez-vous du cinéma africain en Casamance — 17 au 21 novembre 2027."
 >
   <!-- ===== 1. HERO ===== -->
   <section class="hero">
@@ -106,7 +108,7 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
   <!-- ===== 2. PROCHAINE ÉDITION ===== -->
   <section class="countdown-section">
     <div class="countdown-inner">
-      <div class="eyebrow"><span class="arrow">→</span> Prochaine édition · 17–20 novembre 2027 · Ziguinchor</div>
+      <div class="eyebrow"><span class="arrow">→</span> 2ᵉ édition · 17–21 novembre 2027 · Ziguinchor</div>
       <h2 class="section-title">Rendez-vous en <span class="yellow">2027</span>.</h2>
       <div class="countdown" id="countdown" data-target={festivalTarget}>
         <div class="cd-box"><span class="cd-num" data-cd="d">—</span><span class="cd-label">jours</span></div>
@@ -123,7 +125,7 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
       <div class="festival-text">
         <div class="eyebrow"><span class="arrow">→</span> Le festival</div>
         <h2 class="section-title">Le cinéma africain,<br /><span class="red">en Casamance</span>.</h2>
-        <p class="lead">Le ZIFFA célèbre la création cinématographique et l'animation du continent et de sa diaspora : quatre jours de projections, de rencontres et de transmission, ouverts à tous.</p>
+        <p class="lead">Le ZIFFA célèbre la création cinématographique et l'animation du continent et de sa diaspora : cinq jours de projections, de rencontres et de transmission, ouverts à tous.</p>
         <a href="/le-ziffa" class="nav-cta">Découvrir le festival ↗</a>
       </div>
       <div class="festival-stats">

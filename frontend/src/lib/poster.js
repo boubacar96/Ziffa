@@ -1,11 +1,13 @@
 import { mediaUrl } from './strapi.js';
 
 // Affiche officielle d'une édition : champ « poster » de l'Édition (Strapi) en
-// priorité, sinon l'affiche livrée avec le site pour les éditions connues.
-// Pour la remplacer, il suffit de déposer la nouvelle dans admin.ziffa.sn.
-const FALLBACK = {
-  2027: { url: '/affiche-ziffa-2027.jpg', width: 861, height: 1080, credit: 'John Kalapo' },
-};
+// priorité, sinon une affiche livrée avec le site (FALLBACK, par année).
+// Sans affiche, l'accueil et la page Édition gardent leur mise en page habituelle.
+//
+// 2027 : affiche retirée le 2026-11-29 à la demande du client (pas encore
+// finalisée avec le graphiste). Pour la publier : la déposer dans le champ
+// « poster » de l'Édition 2027 sur admin.ziffa.sn, puis publier.
+const FALLBACK = {};
 
 export function editionPoster(ed, year) {
   const p = ed?.poster;

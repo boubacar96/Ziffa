@@ -15,8 +15,13 @@ Script : `~/scripts/ziffa-backup.sh` — Journal : `~/backups/backup.log`
 Rétention : 7 jours. Empreinte : ~95 Mo par jour, ~700 Mo au total.
 
 **Non sauvegardé** (à recréer à la main en cas de perte totale du serveur) :
-le fichier `~/ziffa/.env` (secrets) — sa copie de référence est dans
+le fichier `~/ziffa/ziffa/.env` (secrets) — sa copie de référence est dans
 `Ziffa-Documentation`, jamais sur le serveur seul. Le code vient de GitHub.
+
+⚠️ Le projet en production est dans **`~/ziffa/ziffa`**. Le dossier parent
+`~/ziffa` contient une ancienne copie du dépôt sans `.env` : n'y lancer aucune
+commande `docker compose` (même nom de projet « ziffa » → risque de remplacer
+les conteneurs de prod par une version sans configuration).
 
 ## Vérifier que ça tourne
 
@@ -39,7 +44,7 @@ main : `~/scripts/ziffa-backup.sh`.
 ~/scripts/ziffa-backup.sh
 
 # 1. Couper les services qui écrivent dans la base
-cd ~/ziffa && docker compose stop cms frontend
+cd ~/ziffa/ziffa && docker compose stop cms frontend
 
 # 2. Recréer une base vide
 docker exec ziffa-db-1 sh -c 'psql -U $POSTGRES_USER -d postgres \
@@ -57,7 +62,7 @@ docker compose logs -f cms
 ## Restaurer les médias
 
 ```bash
-cd ~/ziffa && docker compose stop cms
+cd ~/ziffa/ziffa && docker compose stop cms
 
 # Vider le volume puis y déverser l'archive
 docker run --rm -v ziffa_uploads:/data alpine sh -c 'rm -rf /data/*'

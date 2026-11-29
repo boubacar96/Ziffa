@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../../lib/strapi.js';
+import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../../lib/dates.js';
 
 const edRes = await fetchAPI('editions', { 'filters[isCurrent][$eq]': 'true', populate: 'poster', 'pagination[limit]': '1' });
 const edition = (edRes.data || [])[0] || null;
@@ -10,6 +11,14 @@ const festivalTarget =
   edition?.dateStart && new Date(edition.dateStart) > new Date()
     ? `${edition.dateStart}T19:00:00Z`
     : '2027-11-17T19:00:00Z';
+
+// Edition dates on the first screen of the hero: from the current Edition (Strapi),
+// falling back to the official 2027 dates. Hidden once the edition is over.
+const heroEd = edition?.dateStart
+  ? { start: edition.dateStart, end: edition.dateEnd, number: edition.number }
+  : { start: '2027-11-17', end: '2027-11-21', number: 2 };
+const heroDates = isUpcomingOrOngoing(heroEd.start, heroEd.end) ? formatDateRange(heroEd.start, heroEd.end, 'en') : '';
+const heroOrdinal = editionOrdinal(heroEd.number, 'en');
 
 function toEmbed(url) {
   if (!url) return null;
@@ -64,15 +73,21 @@ const heroCols = Array.from({ length: 6 }, (_, c) => Array.from({ length: 10 }, 
         <strong>Z</strong>iguinchor &nbsp;·&nbsp; <strong>I</strong>nternational &nbsp;·&nbsp; <strong>F</strong>ilm &nbsp;·&nbsp; <strong>F</strong>estival &nbsp;·&nbsp; <strong>&amp; A</strong>nimation
       </div>
       <h2 class="hero-subtitle">The leading international film and<br />animation festival in <span class="yellow">Casamance</span>.</h2>
+      {heroDates && (
+        <p class="hero-date">
+          {heroOrdinal && <span class="hero-date-label">{heroOrdinal}</span>}
+          <time class="hero-date-days" datetime={heroEd.start}>{heroDates}</time>
+        </p>
+      )}
+      <div class="hero-actions">
+        <a href="/en/participer#inscription" class="btn-primary">▶ Submit a film</a>
+        <a href="/en/editions/2027" class="btn-ghost">Discover the 2027 edition →</a>
+      </div>
       <div class="hero-disciplines">
         <span class="discipline-pill">Feature film</span>
         <span class="discipline-pill">Short film</span>
         <span class="discipline-pill">Animation</span>
         <span class="discipline-pill">Photography</span>
-      </div>
-      <div class="hero-actions">
-        <a href="/en/editions/2027" class="btn-primary">Discover the 2027 edition →</a>
-        <a href="/en/participer#inscription" class="btn-ghost">▶ Submit a film</a>
       </div>
     </div>
   </section>

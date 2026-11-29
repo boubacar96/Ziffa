@@ -503,6 +503,31 @@
     text-align: center;
   }
   .hero-subtitle .yellow { color: var(--yellow); font-weight: 600; }
+
+  /* === DATE DE L'ÉDITION (premier écran) : « 2ᵉ édition 17–21 novembre 2027 » sur une ligne === */
+  .hero-subtitle:has(+ .hero-date) { margin-bottom: 22px; }
+  .hero-date {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 .35em;
+    margin: 0 auto 30px;
+    text-align: center;
+    font-family: 'Baloo 2', sans-serif;
+    font-size: clamp(24px, 2.6vw, 38px);
+    line-height: 1.05;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+  }
+  .hero-date-label { font-weight: 500; color: var(--bg); }
+  .hero-date-days { font-weight: 700; color: var(--yellow); }
+  /* Les boutons passent juste sous la date ; les disciplines ferment le hero. */
+  .hero-actions + .hero-disciplines { margin: 30px 0 0; }
+  @media (max-width: 600px) {
+    .hero-date { margin-bottom: 24px; font-size: 24px; }
+    .hero-actions + .hero-disciplines { margin-top: 24px; }
+  }
+
   .hero-actions {
     display: flex;
     gap: 14px;
@@ -2926,6 +2951,7 @@
     .hero-inner > *:nth-child(3) { animation-delay: .34s; }
     .hero-inner > *:nth-child(4) { animation-delay: .46s; }
     .hero-inner > *:nth-child(5) { animation-delay: .58s; }
+    .hero-inner > *:nth-child(6) { animation-delay: .70s; }
     @keyframes heroRise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
     /* Micro-interactions : zoom doux de l'image au survol des cartes */

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { fetchAPI, mediaUrl, mediaUrls, getVimeoThumb } from '../lib/strapi.js';
+import { formatDateRange, editionOrdinal, isUpcomingOrOngoing } from '../lib/dates.js';
 
 // ===========================================================================
 // Données dynamiques (Strapi) AVEC REPLI sur du contenu de démo.
@@ -18,6 +19,15 @@ const festivalTarget =
   edition?.dateStart && new Date(edition.dateStart) > new Date()
     ? `${edition.dateStart}T19:00:00Z`
     : '2027-11-17T19:00:00Z';
+
+// --- Date de l'édition dans le premier écran du hero ---
+// Lue depuis l'Édition en cours (Strapi) ; repli sur les dates officielles 2027.
+// Masquée une fois l'édition terminée, pour ne jamais afficher une date passée.
+const heroEd = edition?.dateStart
+  ? { start: edition.dateStart, end: edition.dateEnd, number: edition.number }
+  : { start: '2027-11-17', end: '2027-11-21', number: 2 };
+const heroDates = isUpcomingOrOngoing(heroEd.start, heroEd.end) ? formatDateRange(heroEd.start, heroEd.end, 'fr') : '';
+const heroOrdinal = editionOrdinal(heroEd.number, 'fr');
 
 // Vidéo (Vimeo) — depuis l'Édition (champ videoUrl) ou repli sur la vidéo 2025 fournie.
 function toEmbed(url) {
@@ -92,15 +102,21 @@ const heroCols = Array.from({ length: 6 }, (_, c) =>
         Le premier festival international de cinéma<br />
         et d'animation en <span class="yellow">Casamance</span>.
       </h2>
+      {heroDates && (
+        <p class="hero-date">
+          {heroOrdinal && <span class="hero-date-label">{heroOrdinal}</span>}
+          <time class="hero-date-days" datetime={heroEd.start}>{heroDates}</time>
+        </p>
+      )}
+      <div class="hero-actions">
+        <a href="/participer#inscription" class="btn-primary">▶ Inscrire un film</a>
+        <a href="/editions/2027" class="btn-ghost">Découvrir l'édition 2027 →</a>
+      </div>
       <div class="hero-disciplines">
         <span class="discipline-pill">Long métrage</span>
         <span class="discipline-pill">Court métrage</span>
         <span class="discipline-pill">Animation</span>
         <span class="discipline-pill">Photographie</span>
-      </div>
-      <div class="hero-actions">
-        <a href="/editions/2027" class="btn-primary">Découvrir l'édition 2027 →</a>
-        <a href="/participer#inscription" class="btn-ghost">▶ Inscrire un film</a>
       </div>
     </div>
   </section>

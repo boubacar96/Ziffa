@@ -3614,6 +3614,19 @@
     }
   }
 
+  /* Affiche de l'accueil : apparition un peu plus lente, puis les cases du compte
+     à rebours en cascade ; on garde le léger zoom au survol une fois apparue. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js-reveal .has-poster .edition-poster.reveal-el {
+      transition: opacity .8s ease, transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+    }
+    .js-reveal .has-poster .edition-poster.reveal-el.revealed:hover { transform: scale(1.02); }
+    .js-reveal .has-poster .cd-box.reveal-el:nth-child(1) { transition-delay: .15s; }
+    .js-reveal .has-poster .cd-box.reveal-el:nth-child(2) { transition-delay: .22s; }
+    .js-reveal .has-poster .cd-box.reveal-el:nth-child(3) { transition-delay: .29s; }
+    .js-reveal .has-poster .cd-box.reveal-el:nth-child(4) { transition-delay: .36s; }
+  }
+
   /* ===== LIGHTBOX (galeries) ===== */
   .gallery-grid img { cursor: zoom-in; }
   .lightbox {

@@ -3418,8 +3418,16 @@
   .has-poster .countdown { justify-content: flex-start; }
 
   /* Page Édition : section « rendez-vous » (date rédigée + compte à rebours) */
+  /* Fond crème (l'accueil garde la version verte) */
+  .countdown-section.edition-countdown { background: var(--bg); color: var(--ink); }
+  .countdown-section.edition-countdown::before { background: radial-gradient(circle, rgba(242,183,24,0.22) 0%, transparent 70%); }
+  .countdown-section.edition-countdown .section-title { color: var(--green-deep); }
+  .countdown-section.edition-countdown .section-title .yellow { color: var(--red); }
+  .edition-countdown .cd-box { background: #fff; border-color: var(--line); box-shadow: 0 10px 30px rgba(26, 69, 39, 0.08); }
+  .edition-countdown .cd-num { color: var(--green-deep); }
+  .edition-countdown .cd-label { color: var(--ink-muted); }
   .edition-countdown .section-title { margin-bottom: 14px; }
-  .edition-countdown-when { font-family: 'Baloo 2', sans-serif; font-weight: 500; font-size: clamp(20px, 2.1vw, 28px); color: var(--bg); margin: 0 0 36px; }
+  .edition-countdown-when { font-family: 'Baloo 2', sans-serif; font-weight: 500; font-size: clamp(20px, 2.1vw, 28px); color: var(--ink-soft); margin: 0 0 36px; }
   .edition-countdown-actions { margin-top: 36px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .has-poster .edition-countdown-actions { justify-content: flex-start; }
 

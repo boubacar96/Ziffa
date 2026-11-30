@@ -3392,6 +3392,14 @@
     font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
     color: rgba(245,240,228,0.6);
   }
+  /* Mobile : les 4 cases restent sur une seule ligne */
+  @media (max-width: 600px) {
+    .countdown-section { padding-left: 16px; padding-right: 16px; }
+    .countdown { flex-wrap: nowrap; gap: 8px; }
+    .cd-box { flex: 1 1 0; min-width: 0; padding: 16px 4px; border-radius: 14px; }
+    .cd-num { font-size: clamp(26px, 8.5vw, 38px); }
+    .cd-label { margin-top: 6px; font-size: 9px; letter-spacing: 1px; }
+  }
 
   /* ----- Affiche officielle (accueil : à côté du compte à rebours ; page édition) ----- */
   .edition-poster {
